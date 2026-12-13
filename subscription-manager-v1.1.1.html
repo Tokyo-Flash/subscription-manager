@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'  data:; base-uri 'none'; form-action 'none'">
+<title>구독 관리</title>
+ <link rel="icon" type="image/jpeg" href="subscription-icon.jpg">
+ <link rel="apple-touch-icon" href="subscription-icon.jpg">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f5f2;color:#171717;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 56px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{margin:0 0 20px;color:#6e6c66;font-size:14px;line-height:1.55}
+  .card{background:#fff;border:1px solid #e4e1da;border-radius:16px;padding:18px;margin:0 0 14px}
+  .card h2{font-size:17px;margin:0 0 4px}
+  .card .hint{margin:0 0 14px;color:#6e6c66;font-size:13px;line-height:1.55}
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:520px){.summary{grid-template-columns:1fr 1fr}}
+  .summary-box{border:1px solid #e4e1da;border-radius:12px;padding:12px;background:#f6f5f2}
+  .summary-box .label{font-size:12px;color:#6e6c66;font-weight:700;margin:0 0 4px}
+  .summary-box .value{font-size:19px;font-weight:800;margin:0;font-variant-numeric:tabular-nums}
+  .summary-box .note{font-size:12px;color:#6e6c66;margin:3px 0 0;line-height:1.45}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .filter-btn{border:1px solid #e4e1da;background:#fff;color:#44423d;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+  .filter-btn.active{background:#171717;border-color:#171717;color:#fff}
+  .sub-list{display:flex;flex-direction:column;gap:10px}
+  .sub-item{border:1px solid #e4e1da;border-radius:14px;padding:14px;background:#fff}
+  .sub-item.soon{border-color:#d9a49e;background:#fdf3f2}
+  .sub-item.cancelled{opacity:.62}
+  .sub-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .sub-name{flex:1;min-width:140px;font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+  .pill{display:inline-block;padding:2px 9px;border:1px solid #e4e1da;border-radius:999px;font-size:11.5px;font-weight:700;color:#44423d;background:#f6f5f2;line-height:1.6}
+  .pill.on{color:#1f7a4d;border-color:#8fc7a8;background:#e9f6ef}
+  .pill.off{color:#6e6c66}
+  .pill.soon{color:#b3261e;border-color:#d9a49e;background:#fff}
+  .sub-meta{margin:8px 0 0;font-size:13.5px;color:#44423d;line-height:1.65;font-variant-numeric:tabular-nums}
+  .sub-meta .warn{color:#b3261e;font-weight:800}
+  .sub-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+  .small-btn{border:1px solid #e4e1da;background:#fff;color:#171717;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+  .small-btn:hover{border-color:#171717}
+  .small-btn.primary{background:#171717;border-color:#171717;color:#fff}
+  .small-btn.danger{color:#b3261e}
+  label.field{display:block;font-size:13px;font-weight:700;color:#44423d;margin:0 0 6px}
+  input[type="text"],input[type="number"],input[type="date"],select{
+    width:100%;padding:10px 12px;border:1px solid #e4e1da;border-radius:12px;background:#fff;
+    color:#171717;font-size:15px;font-family:inherit}
+  input:focus,select:focus{outline:2px solid #171717;outline-offset:1px}
+  input:disabled{background:#f6f5f2;color:#6e6c66}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr}}
+  .form-grid{display:flex;flex-direction:column;gap:12px}
+  .btn{border:1px solid #171717;background:#171717;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+  .btn.ghost{background:#fff;color:#171717;border-color:#e4e1da}
+  .btn.ghost:hover{border-color:#171717}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .msg{min-height:1.4em;margin:10px 0 0;font-size:13px;color:#6e6c66}
+  .empty{margin:0;color:#6e6c66;font-size:14px;line-height:1.55}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>구독 관리</h1>
+  <p class="sub">구독 중인지, 무료 혜택이 언제 끝나는지, 해지 예정일과 자동전환 여부를 한곳에서 봐요. 내용은 이 기기에만 저장돼요.</p>
+
+  <section class="card" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">한눈에 보기</h2>
+    <p class="hint">구독 중인 유료 항목만 계산해요. 매년 결제하는 항목은 한 달 금액으로 나눠서 더해요.</p>
+    <div class="summary">
+      <div class="summary-box">
+        <p class="label">구독 중</p>
+        <p class="value" id="sumActive">0개</p>
+        <p class="note" id="sumCancelled"></p>
+      </div>
+      <div class="summary-box">
+        <p class="label">한 달에 나가는 돈</p>
+        <p class="value" id="sumMonthly">0원</p>
+        <p class="note" id="sumYearly"></p>
+      </div>
+      <div class="summary-box">
+        <p class="label">7일 안에 결제·종료</p>
+        <p class="value" id="sumSoon">0개</p>
+        <p class="note" id="sumSoonNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="listTitle">
+    <h2 id="listTitle">구독 목록</h2>
+    <p class="hint">결제일·종료일이 가까운 순서로 보여줘요. 날짜가 지났으면 다음 날짜로 고쳐 주세요.</p>
+    <div class="filters" role="group" aria-label="목록 거르기">
+      <button type="button" class="filter-btn active" data-filter="all">전체</button>
+      <button type="button" class="filter-btn" data-filter="active">구독 중</button>
+      <button type="button" class="filter-btn" data-filter="soon">결제 가까움</button>
+      <button type="button" class="filter-btn" data-filter="cancelled">해지함</button>
+    </div>
+    <div class="sub-list" id="subList"></div>
+  </section>
+
+  <section class="card" aria-labelledby="refTitle">
+    <h2 id="refTitle">참고 일정</h2>
+    <p class="hint">구독은 아니지만 날짜를 챙겨야 하는 항목이에요. 구독 개수와 금액 계산에는 넣지 않아요.</p>
+    <div class="sub-list" id="refList"></div>
+  </section>
+
+  <section class="card" aria-labelledby="formTitle">
+    <h2 id="formTitle">구독 추가</h2>
+    <p class="hint" id="formHint">서비스 이름만 적어도 추가할 수 있어요. 종료일과 자동전환 여부는 나중에 고칠 수 있어요.</p>
+    <div class="form-grid">
+      <div>
+        <label class="field" for="fName">서비스 이름</label>
+        <input type="text" id="fName" maxlength="60" placeholder="예: 넷플릭스, 네이버 플러스 멤버십">
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="field" for="fKind">구분</label>
+          <select id="fKind">
+            <option value="sub">구독</option>
+            <option value="ref">참고 일정</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="fStatus">상태</label>
+          <select id="fStatus">
+            <option value="active">구독 중</option>
+            <option value="cancelled">해지함</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="fPaid">무료 / 유료</label>
+          <select id="fPaid">
+            <option value="paid">유료</option>
+            <option value="free">무료</option>
+            <option value="unknown">확인 필요</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="fAutoConvert">자동전환 여부</label>
+          <select id="fAutoConvert">
+            <option value="">확인 필요</option>
+            <option value="yes">자동전환됨</option>
+            <option value="no">자동전환 없음</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="field" for="fAmount">금액 (원)</label>
+          <input type="number" id="fAmount" min="0" step="1" inputmode="numeric" placeholder="예: 9900">
+        </div>
+        <div>
+          <label class="field" for="fCycle">결제 주기</label>
+          <select id="fCycle">
+            <option value="monthly">매월</option>
+            <option value="yearly">매년</option>
+            <option value="once">한 번만</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="field" for="fDate">다음 결제일</label>
+          <input type="date" id="fDate">
+        </div>
+        <div>
+          <label class="field" for="fEndDate">종료·해지 예정일</label>
+          <input type="date" id="fEndDate">
+        </div>
+      </div>
+      <div>
+        <label class="field" for="fNote">메모</label>
+        <input type="text" id="fNote" maxlength="120" placeholder="예: 무료 혜택 종료 후 해지 예정">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="saveBtn">추가하기</button>
+      <button type="button" class="btn ghost" id="cancelEditBtn" hidden>수정 취소</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+</main>
+
+<script>
+'use strict';
+var STORAGE_KEY = 'subscription_manager_v2';
+var MAX_ITEMS = 100;
+var SOON_DAYS = 7;
+
+function defaultData(){
+  // 실제 목록: 결제수단·금액은 넣지 않고, 종료·해지 예정일과 자동전환 여부 중심으로 적어요.
+  return [
+    {id: 's1', kind: 'sub', name: '쿠팡 와우 (쿠팡플레이 포함)', status: 'active', paid: 'unknown', amount: '', cycle: 'monthly', date: '', endDate: '2027-01-10', autoConvert: '', note: '해지 예정'},
+    {id: 's2', kind: 'sub', name: '네이버플러스 20대 클럽 + 넷플릭스 제휴', status: 'active', paid: 'free', amount: '', cycle: 'monthly', date: '', endDate: '2027-11-30', autoConvert: '', note: '2026-12-02 새벽 시작 · 1년 무료 · 무료 혜택 종료 후 해지 예정'},
+    {id: 'r1', kind: 'ref', name: 'VPN 송금', status: 'active', paid: 'unknown', amount: '', cycle: 'once', date: '', endDate: '2026-12-28', autoConvert: '', note: ''},
+    {id: 'r2', kind: 'ref', name: '중국 통신비', status: 'active', paid: 'unknown', amount: '', cycle: 'once', date: '', endDate: '2026-12-30', autoConvert: '', note: ''},
+    {id: 'r3', kind: 'ref', name: '한국 알뜰폰 eSIM 요금제 변경', status: 'active', paid: 'unknown', amount: '', cycle: 'once', date: '', endDate: '2027-02-10', autoConvert: '', note: ''}
+  ];
+}
+function cleanText(v, max){ return String(v == null ? '' : v).slice(0, max); }
+function cleanDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : ''; }
+function cleanAmount(v){
+  if(v === '' || v == null) return '';
+  var n = Number(v);
+  if(!isFinite(n) || n < 0) return '';
+  return Math.min(Math.round(n), 100000000);
+}
+function sanitize(raw){
+  if(!Array.isArray(raw)) return defaultData();
+  return raw.slice(0, MAX_ITEMS).map(function(s, i){
+    return {
+      id: cleanText(s && s.id, 40) || ('s' + i),
+      name: cleanText(s && s.name, 60),
+      kind: (s && s.kind === 'ref') ? 'ref' : 'sub',
+      status: (s && s.status === 'cancelled') ? 'cancelled' : 'active',
+      paid: (s && (s.paid === 'free' || s.paid === 'unknown')) ? s.paid : 'paid',
+      amount: cleanAmount(s && s.amount),
+      cycle: (s && (s.cycle === 'yearly' || s.cycle === 'once')) ? s.cycle : 'monthly',
+      date: cleanDate(s && s.date),
+      endDate: cleanDate(s && s.endDate),
+      autoConvert: (s && (s.autoConvert === 'yes' || s.autoConvert === 'no')) ? s.autoConvert : '',
+      note: cleanText(s && s.note, 120)
+    };
+  }).filter(function(s){ return s.name; });
+}
+function loadData(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var list = sanitize(raw ? JSON.parse(raw) : null);
+    // 정정 반영: Goodnotes AI 노트는 일회성 구입이라 정기 구독 기본 항목에서 빼고,
+    // 네이버플러스+넷플릭스 시작일(2026-12-02 새벽)을 메모에 적어 둔다.
+    list = list.filter(function(s){ return !(s.id === 's3' && s.name.indexOf('Goodnotes') === 0); });
+    list.forEach(function(s){
+      if(s.id === 's2' && s.note.indexOf('2026-12-02') === -1){
+        s.note = '2026-12-02 새벽 시작 · ' + (s.note || '1년 무료 · 무료 혜택 종료 후 해지 예정');
+      }
+    });
+    return list;
+  }catch(e){ return defaultData(); }
+}
+var items = loadData();
+var currentFilter = 'all';
+var editingId = null;
+
+function saveData(msg){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    if(msg) setMsg(msg);
+  }catch(e){
+    setMsg('이 기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+  }
+}
+function setMsg(text){ document.getElementById('msg').textContent = text || ''; }
+function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function formatWon(n){ return Number(n).toLocaleString('ko-KR') + '원'; }
+function cycleLabel(cycle){
+  return cycle === 'yearly' ? '매년' : cycle === 'once' ? '한 번만' : '매월';
+}
+
+// 날짜는 로컬 자정 기준으로 비교해 시간대 때문에 하루가 밀리지 않게 한다.
+function parseLocalDate(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if(!m) return null;
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function daysUntil(s){
+  var target = parseLocalDate(s);
+  if(!target) return null;
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / 86400000);
+}
+function formatDate(s){
+  var d = parseLocalDate(s);
+  if(!d) return '';
+  return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+}
+function relevantDays(s){
+  var list = [];
+  if(s.paid === 'paid' && s.date) list.push(daysUntil(s.date));
+  if(s.endDate) list.push(daysUntil(s.endDate));
+  list = list.filter(function(d){ return d != null; });
+  return list.length ? Math.min.apply(null, list) : null;
+}
+function isSoon(s){
+  if(s.kind === 'ref' || s.status !== 'active') return false;
+  var days = relevantDays(s);
+  return days != null && days <= SOON_DAYS;
+}
+function autoConvertLabel(v){
+  return v === 'yes' ? '자동전환됨' : v === 'no' ? '자동전환 없음' : '자동전환 여부 확인 필요';
+}
+function monthlyAmount(s){
+  if(s.status !== 'active' || s.paid !== 'paid' || s.amount === '') return 0;
+  if(s.cycle === 'yearly') return Number(s.amount) / 12;
+  if(s.cycle === 'once') return 0;
+  return Number(s.amount);
+}
+
+function renderSummary(){
+  var active = items.filter(function(s){ return s.kind !== 'ref' && s.status === 'active'; });
+  var cancelled = items.filter(function(s){ return s.kind !== 'ref' && s.status === 'cancelled'; });
+  var soon = items.filter(isSoon);
+  var monthly = items.reduce(function(sum, s){ return sum + monthlyAmount(s); }, 0);
+  document.getElementById('sumActive').textContent = active.length + '개';
+  document.getElementById('sumCancelled').textContent =
+    cancelled.length ? '해지한 것 ' + cancelled.length + '개' : '해지한 것 없음';
+  document.getElementById('sumMonthly').textContent = formatWon(Math.round(monthly));
+  document.getElementById('sumYearly').textContent =
+    monthly > 0 ? '1년이면 약 ' + formatWon(Math.round(monthly * 12)) : '금액을 입력하면 계산해요';
+  document.getElementById('sumSoon').textContent = soon.length + '개';
+  document.getElementById('sumSoonNote').textContent = soon.length
+    ? soon.map(function(s){ return s.name; }).slice(0, 3).join(', ') + (soon.length > 3 ? ' 외 ' + (soon.length - 3) + '개' : '')
+    : '가까운 결제·종료가 없어요';
+}
+
+function filteredItems(){
+  var list = items.filter(function(s){ return s.kind !== 'ref'; });
+  if(currentFilter === 'active') list = list.filter(function(s){ return s.status === 'active'; });
+  else if(currentFilter === 'cancelled') list = list.filter(function(s){ return s.status === 'cancelled'; });
+  else if(currentFilter === 'soon') list = list.filter(isSoon);
+  // 구독 중 먼저, 결제일 가까운 순(날짜 없는 것은 뒤), 해지한 것은 맨 뒤
+  list.sort(function(a, b){
+    if(a.status !== b.status) return a.status === 'active' ? -1 : 1;
+    var da = relevantDays(a), db = relevantDays(b);
+    if(da == null && db == null) return a.name < b.name ? -1 : 1;
+    if(da == null) return 1;
+    if(db == null) return -1;
+    return da - db;
+  });
+  return list;
+}
+
+function renderList(){
+  var box = document.getElementById('subList');
+  box.innerHTML = '';
+  var list = filteredItems();
+  if(!list.length){
+    var empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = items.some(function(s){ return s.kind !== 'ref'; })
+      ? '이 조건에 맞는 구독이 없어요.'
+      : '구독이 아직 없어요. 아래에서 추가해 보세요.';
+    box.appendChild(empty);
+    return;
+  }
+  list.forEach(function(s){
+    var soon = isSoon(s);
+    var days = relevantDays(s);
+    var card = document.createElement('article');
+    card.className = 'sub-item' + (soon ? ' soon' : '') + (s.status === 'cancelled' ? ' cancelled' : '');
+
+    var head = document.createElement('div');
+    head.className = 'sub-head';
+    var name = document.createElement('div');
+    name.className = 'sub-name';
+    name.textContent = s.name;
+    head.appendChild(name);
+    var statusPill = document.createElement('span');
+    statusPill.className = 'pill ' + (s.status === 'active' ? 'on' : 'off');
+    statusPill.textContent = s.status === 'active' ? '구독 중' : '해지함';
+    head.appendChild(statusPill);
+    var paidPill = document.createElement('span');
+    paidPill.className = 'pill';
+    paidPill.textContent = s.paid === 'free' ? '무료' : s.paid === 'unknown' ? '확인 필요' : '유료';
+    head.appendChild(paidPill);
+    if(soon){
+      var soonPill = document.createElement('span');
+      soonPill.className = 'pill soon';
+      soonPill.textContent = days < 0 ? '날짜 지남' : days === 0 ? '오늘' : days + '일 뒤';
+      head.appendChild(soonPill);
+    }
+    card.appendChild(head);
+
+    var meta = document.createElement('p');
+    meta.className = 'sub-meta';
+    var parts = [];
+    if(s.note) parts.push(s.note);
+    if(s.paid === 'free'){
+      parts.push('무료 혜택');
+    }else if(s.paid === 'unknown'){
+      parts.push('무료/유료 확인 필요');
+    }else if(s.amount !== ''){
+      parts.push(cycleLabel(s.cycle) + ' ' + formatWon(s.amount));
+    }else{
+      parts.push('유료');
+    }
+    if(s.paid === 'paid'){
+      if(s.date){
+        var when = '다음 결제일 ' + formatDate(s.date);
+        if(days != null && s.status === 'active'){
+          when += days < 0 ? ' (' + (-days) + '일 지났어요)' : days === 0 ? ' (오늘)' : ' (' + days + '일 뒤)';
+        }
+        parts.push(when);
+      }else{
+      }
+    }
+    if(s.endDate){
+      var endDays = daysUntil(s.endDate);
+      var endWhen = '종료·해지 예정일 ' + formatDate(s.endDate);
+      if(endDays != null && s.status === 'active'){
+        endWhen += endDays < 0 ? ' (' + (-endDays) + '일 지났어요)' : endDays === 0 ? ' (오늘)' : ' (' + endDays + '일 뒤)';
+      }
+      parts.push(endWhen);
+    }
+    parts.push(autoConvertLabel(s.autoConvert));
+    meta.textContent = parts.join(' · ');
+    if(soon && days != null && days < 0) meta.className += ' warn';
+    card.appendChild(meta);
+
+    var actions = document.createElement('div');
+    actions.className = 'sub-actions';
+    var editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'small-btn primary';
+    editBtn.textContent = '수정';
+    editBtn.addEventListener('click', function(){ startEdit(s.id); });
+    actions.appendChild(editBtn);
+    var toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'small-btn';
+    toggleBtn.textContent = s.status === 'active' ? '해지로 표시' : '다시 구독 중으로';
+    toggleBtn.addEventListener('click', function(){
+      s.status = s.status === 'active' ? 'cancelled' : 'active';
+      saveData(s.status === 'cancelled' ? '해지한 것으로 표시했어요.' : '구독 중인 것으로 표시했어요.');
+      renderAll();
+    });
+    actions.appendChild(toggleBtn);
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'small-btn danger';
+    delBtn.textContent = '삭제';
+    delBtn.addEventListener('click', function(){
+      if(!confirm('"' + s.name + '" 항목을 지울까요?')) return;
+      items = items.filter(function(x){ return x.id !== s.id; });
+      if(editingId === s.id) cancelEdit();
+      saveData('항목을 지웠어요.');
+      renderAll();
+    });
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+    box.appendChild(card);
+  });
+}
+
+function renderRefs(){
+  var box = document.getElementById('refList');
+  box.innerHTML = '';
+  var list = items.filter(function(s){ return s.kind === 'ref'; });
+  list.sort(function(a, b){
+    var da = daysUntil(a.endDate), db = daysUntil(b.endDate);
+    if(da == null && db == null) return a.name < b.name ? -1 : 1;
+    if(da == null) return 1;
+    if(db == null) return -1;
+    return da - db;
+  });
+  if(!list.length){
+    var empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = '참고 일정이 아직 없어요. 아래에서 구분을 참고 일정으로 골라 추가할 수 있어요.';
+    box.appendChild(empty);
+    return;
+  }
+  list.forEach(function(s){
+    var days = daysUntil(s.endDate);
+    var card = document.createElement('article');
+    card.className = 'sub-item' + (days != null && days <= SOON_DAYS ? ' soon' : '');
+    var head = document.createElement('div');
+    head.className = 'sub-head';
+    var name = document.createElement('div');
+    name.className = 'sub-name';
+    name.textContent = s.name;
+    head.appendChild(name);
+    if(days != null && days <= SOON_DAYS){
+      var pill = document.createElement('span');
+      pill.className = 'pill soon';
+      pill.textContent = days < 0 ? '날짜 지남' : days === 0 ? '오늘' : days + '일 뒤';
+      head.appendChild(pill);
+    }
+    card.appendChild(head);
+    var meta = document.createElement('p');
+    meta.className = 'sub-meta';
+    var parts = [];
+    if(s.note) parts.push(s.note);
+    if(s.endDate){
+      var when = formatDate(s.endDate);
+      if(days != null) when += days < 0 ? ' (' + (-days) + '일 지났어요)' : days === 0 ? ' (오늘)' : ' (' + days + '일 뒤)';
+      parts.push(when);
+    }
+    meta.textContent = parts.join(' · ');
+    card.appendChild(meta);
+    var actions = document.createElement('div');
+    actions.className = 'sub-actions';
+    var editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'small-btn primary';
+    editBtn.textContent = '수정';
+    editBtn.addEventListener('click', function(){ startEdit(s.id); });
+    actions.appendChild(editBtn);
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'small-btn danger';
+    delBtn.textContent = '삭제';
+    delBtn.addEventListener('click', function(){
+      if(!confirm('"' + s.name + '" 항목을 지울까요?')) return;
+      items = items.filter(function(x){ return x.id !== s.id; });
+      if(editingId === s.id) cancelEdit();
+      saveData('항목을 지웠어요.');
+      renderAll();
+    });
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+    box.appendChild(card);
+  });
+}
+
+function renderAll(){
+  renderSummary();
+  renderList();
+  renderRefs();
+}
+
+function syncFormPaidState(){
+  var paid = document.getElementById('fPaid').value;
+  var amount = document.getElementById('fAmount');
+  var cycle = document.getElementById('fCycle');
+  var date = document.getElementById('fDate');
+  var free = paid !== 'paid';
+  amount.disabled = free;
+  cycle.disabled = free;
+  date.disabled = free;
+  if(free){
+    amount.value = '';
+    date.value = '';
+  }
+}
+function resetForm(){
+  editingId = null;
+  document.getElementById('fName').value = '';
+  document.getElementById('fKind').value = 'sub';
+  document.getElementById('fStatus').value = 'active';
+  document.getElementById('fPaid').value = 'paid';
+  document.getElementById('fAmount').value = '';
+  document.getElementById('fCycle').value = 'monthly';
+  document.getElementById('fDate').value = '';
+  document.getElementById('fEndDate').value = '';
+  document.getElementById('fAutoConvert').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('formTitle').textContent = '구독 추가';
+  document.getElementById('formHint').textContent =
+    '서비스 이름만 적어도 추가할 수 있어요. 종료일과 자동전환 여부는 나중에 고칠 수 있어요.';
+  document.getElementById('saveBtn').textContent = '추가하기';
+  document.getElementById('cancelEditBtn').hidden = true;
+  syncFormPaidState();
+}
+function startEdit(id){
+  var s = null;
+  items.forEach(function(x){ if(x.id === id) s = x; });
+  if(!s) return;
+  editingId = id;
+  document.getElementById('fName').value = s.name;
+  document.getElementById('fKind').value = s.kind === 'ref' ? 'ref' : 'sub';
+  document.getElementById('fStatus').value = s.status;
+  document.getElementById('fPaid').value = s.paid;
+  document.getElementById('fAmount').value = s.amount;
+  document.getElementById('fCycle').value = s.cycle;
+  document.getElementById('fDate').value = s.date;
+  document.getElementById('fEndDate').value = s.endDate || '';
+  document.getElementById('fAutoConvert').value = s.autoConvert || '';
+  document.getElementById('fNote').value = s.note || '';
+  document.getElementById('formTitle').textContent = '구독 수정';
+  document.getElementById('formHint').textContent = '"' + s.name + '" 항목을 고치는 중이에요.';
+  document.getElementById('saveBtn').textContent = '수정 저장';
+  document.getElementById('cancelEditBtn').hidden = false;
+  syncFormPaidState();
+  document.getElementById('formTitle').scrollIntoView({behavior: 'smooth', block: 'start'});
+  document.getElementById('fName').focus();
+}
+function cancelEdit(){
+  resetForm();
+  setMsg('수정을 취소했어요.');
+}
+function saveFromForm(){
+  var name = cleanText(document.getElementById('fName').value.trim(), 60);
+  if(!name){
+    setMsg('서비스 이름을 먼저 입력해 주세요.');
+    document.getElementById('fName').focus();
+    return;
+  }
+  var paidValue = document.getElementById('fPaid').value;
+  var paid = (paidValue === 'free' || paidValue === 'unknown') ? paidValue : 'paid';
+  var value = {
+    kind: document.getElementById('fKind').value === 'ref' ? 'ref' : 'sub',
+    name: name,
+    status: document.getElementById('fStatus').value === 'cancelled' ? 'cancelled' : 'active',
+    paid: paid,
+    amount: paid !== 'paid' ? '' : cleanAmount(document.getElementById('fAmount').value),
+    cycle: document.getElementById('fCycle').value,
+    date: paid !== 'paid' ? '' : cleanDate(document.getElementById('fDate').value),
+    endDate: cleanDate(document.getElementById('fEndDate').value),
+    autoConvert: (function(v){ return (v === 'yes' || v === 'no') ? v : ''; })(document.getElementById('fAutoConvert').value),
+    note: cleanText(document.getElementById('fNote').value.trim(), 120)
+  };
+  if(['monthly', 'yearly', 'once'].indexOf(value.cycle) === -1) value.cycle = 'monthly';
+  if(editingId){
+    var found = false;
+    items.forEach(function(s){
+      if(s.id === editingId){
+        s.kind = value.kind;
+        s.name = value.name;
+        s.status = value.status;
+        s.paid = value.paid;
+        s.amount = value.amount;
+        s.cycle = value.cycle;
+        s.date = value.date;
+        s.endDate = value.endDate;
+        s.autoConvert = value.autoConvert;
+        s.note = value.note;
+        found = true;
+      }
+    });
+    if(!found){ setMsg('고칠 항목을 찾지 못했어요.'); resetForm(); return; }
+    saveData('수정했어요.');
+  }else{
+    if(items.length >= MAX_ITEMS){
+      setMsg('구독은 ' + MAX_ITEMS + '개까지 만들 수 있어요.');
+      return;
+    }
+    value.id = newId();
+    items.push(value);
+    saveData('추가했어요.');
+  }
+  resetForm();
+  renderAll();
+}
+
+document.querySelectorAll('.filter-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(function(b){
+      b.classList.toggle('active', b === btn);
+    });
+    renderList();
+  });
+});
+document.getElementById('fPaid').addEventListener('change', syncFormPaidState);
+document.getElementById('saveBtn').addEventListener('click', saveFromForm);
+document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
+document.getElementById('fName').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && !e.isComposing) saveFromForm();
+});
+
+resetForm();
+renderAll();
+</script>
+
+<div aria-label="버전 1.1.1" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:2px 8px;border:1px solid #e4e1da;border-radius:999px;background:#fff;color:#6e6c66;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none">v1.1.1</div>
+</body>
+</html>
