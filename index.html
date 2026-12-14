@@ -240,6 +240,28 @@ function loadData(){
   }catch(e){ return defaultData(); }
 }
 var items = loadData();
+// 지난 결제일 자동 넘김 (해지 예정일·자동전환·해지 완료·일회성·무료 제외)
+(function rollPastPaymentDates(){
+var today=new Date();today.setHours(0,0,0,0);
+var changed=false;
+items.forEach(function(it){
+if(it.kind!=='sub'||it.status==='cancelled'||!it.date)return;
+if(it.paid&&it.paid!=='paid')return;
+if(it.endDate||it.autoConvert==='yes')return;
+if(it.cycle!=='monthly'&&it.cycle!=='yearly')return;
+var d=parseDate(it.date);if(!d)return;
+var origDay=d.getDate();var guard=0;var rolled=false;
+while(d<today&&guard++<600){
+var y=d.getFullYear(),m=d.getMonth();
+if(it.cycle==='monthly'){m+=1;if(m>11){m=0;y+=1;}}else{y+=1;}
+var last=new Date(y,m+1,0).getDate();
+d=new Date(y,m,Math.min(origDay,last));
+rolled=true;
+}
+if(rolled){it.date=toKey(d);changed=true;}
+});
+if(changed)saveData();
+})();
 var currentFilter = 'all';
 var editingId = null;
 
@@ -656,6 +678,41 @@ resetForm();
 renderAll();
 </script>
 
-<div aria-label="버전 1.1.1" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:2px 8px;border:1px solid #e4e1da;border-radius:999px;background:#fff;color:#6e6c66;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none">v1.1.1</div>
+<div aria-label="버전 1.1.2" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:2px 8px;border:1px solid #e4e1da;border-radius:999px;background:#fff;color:#6e6c66;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none">v1.1.2</div>
+<!-- SEUNGBO ARCHIVE 공통 통일감 -->
+<style>
+:root{--sa-bg:#f6f5f2;--sa-card:#fff;--sa-border:#e4e1da;--sa-text:#2c2a26;--sa-sub:#6e6c66;--sa-accent:#2f6f5e;--sa-accent-soft:#eaf2ef;--sa-radius:16px}
+body{background:var(--sa-bg);color:var(--sa-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.sa-topbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:calc(6px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 6px calc(16px + env(safe-area-inset-left));background:rgba(246,245,242,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--sa-border);box-sizing:border-box}
+.sa-brand{font-size:13px;font-weight:800;letter-spacing:.14em;white-space:nowrap}
+.sa-brand small{display:block;font-size:11px;font-weight:600;letter-spacing:0;color:var(--sa-sub)}
+.sa-back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--sa-border);border-radius:999px;background:var(--sa-card);color:var(--sa-accent);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.sa-back:hover{background:var(--sa-accent-soft)}
+.topbar{top:calc(52px + env(safe-area-inset-top))}
+h1{font-size:clamp(24px,4vw,28px);line-height:1.25;letter-spacing:-.02em}
+h2:not([class]){font-size:20px;line-height:1.35}
+h3:not([class]){font-size:16px;line-height:1.4}
+.card,.panel{border-color:var(--sa-border);border-radius:var(--sa-radius)}
+button,.btn,input[type="button"],input[type="submit"]{min-height:44px;font:inherit}
+.btn{border-radius:12px}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]),select,textarea{min-height:44px;border:1px solid var(--sa-border);border-radius:12px;background:#fff;color:var(--sa-text);font:inherit;box-sizing:border-box}
+textarea{min-height:88px}
+:focus-visible{outline:3px solid rgba(47,111,94,.45);outline-offset:2px}
+.toast,.msg,.status-msg{border-radius:12px}
+.empty,.empty-state{color:var(--sa-sub);text-align:center}
+[aria-label^="버전"]{right:calc(10px + env(safe-area-inset-right))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script>
+(function(){
+var meta=document.querySelector('meta[name="viewport"]');
+if(meta&&meta.content.indexOf('viewport-fit')<0)meta.content+=', viewport-fit=cover';
+var bar=document.createElement('div');
+bar.className='sa-topbar';
+bar.innerHTML='<span class="sa-brand">SEUNGBO ARCHIVE<small></small></span><a class="sa-back" href="https://tokyo-flash.github.io/Archive-Github.io/">← 사이트 모음</a>';
+bar.querySelector('small').textContent=document.title;
+document.body.insertBefore(bar,document.body.firstChild);
+})();
+</script>
 </body>
 </html>
