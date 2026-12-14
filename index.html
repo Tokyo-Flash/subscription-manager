@@ -678,10 +678,10 @@ resetForm();
 renderAll();
 </script>
 
-<div aria-label="버전 1.1.4" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:2px 8px;border:1px solid #e4e1da;border-radius:999px;background:#fff;color:#6e6c66;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none">v1.1.4</div>
+<div aria-label="버전 1.1.5" style="position:fixed;right:10px;bottom:10px;z-index:9999;padding:2px 8px;border:1px solid #e4e1da;border-radius:999px;background:#fff;color:#6e6c66;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;pointer-events:none">v1.1.5</div>
 <!-- ARCHIVE 공통 통일감 -->
 <style>
-:root{--sa-bg:#f6f5f2;--sa-card:#fff;--sa-border:#e4e1da;--sa-text:#2c2a26;--sa-sub:#6e6c66;--sa-accent:#2f6f5e;--sa-accent-soft:#eaf2ef;--sa-radius:16px}
+:root{--sa-bg:#f6f5f2;--sa-card:#fff;--sa-border:#e4e1da;--sa-text:#2c2a26;--sa-sub:#6e6c66;--sa-accent:#dbeef7;--sa-accent-soft:#eaf2ef;--sa-radius:16px}
 body{background:var(--sa-bg);color:var(--sa-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .sa-topbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:calc(6px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 6px calc(16px + env(safe-area-inset-left));background:rgba(246,245,242,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--sa-border);box-sizing:border-box}
 .sa-brand{font-size:13px;font-weight:800;letter-spacing:.14em;white-space:nowrap}
@@ -698,7 +698,7 @@ button,.btn,input[type="button"],input[type="submit"]{min-height:44px;font:inher
 .btn{border-radius:12px}
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]),select,textarea{min-height:44px;border:1px solid var(--sa-border);border-radius:12px;background:#fff;color:var(--sa-text);font:inherit;box-sizing:border-box}
 textarea{min-height:88px}
-:focus-visible{outline:3px solid rgba(47,111,94,.45);outline-offset:2px}
+:focus-visible{outline:3px solid rgba(80,150,190,.45);outline-offset:2px}
 .toast,.msg,.status-msg{border-radius:12px}
 .empty,.empty-state{color:var(--sa-sub);text-align:center}
 [aria-label^="버전"]{right:calc(10px + env(safe-area-inset-right))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
@@ -717,13 +717,18 @@ document.body.insertBefore(bar,document.body.firstChild);
 </script>
 <!-- ARCHIVE 연한 공통 색상 (2026-12-14) -->
 <style>
-:root{--sa-accent:#5f8f7d;--sa-accent-soft:#eef4f1;--sa-accent-bg:#dcebe4;--sa-accent-bg-hover:#cfe2d8;--sa-accent-text:#2f5548;--accent:#5f8f7d;--primary:#5f8f7d;--primary-hover:#527f6f;--primary-soft:#eef4f1}
+:root{--sa-accent:#5f8f7d;--sa-accent-soft:#eef4f1;--sa-accent-bg:#dbeef7;--sa-accent-bg-hover:#cde6f3;--sa-accent-text:#2c4f63;--accent:#5f8f7d;--primary:#5f8f7d;--primary-hover:#527f6f;--primary-soft:#eef4f1}
 .sa-back{color:var(--sa-accent-text)!important}
 .sa-back:hover{background:var(--sa-accent-soft)!important}
-.btn:not(.ghost):not(.btn-ghost):not(.btn-danger),.btn-primary,.small-btn.primary,.filter-btn.active,.chip.active,.tab-btn.active,.toggle-btn.active,.part-tab.active,button.active,.tab.active,.btn-ghost.active{background:var(--sa-accent-bg)!important;border-color:#b9d2c7!important;color:var(--sa-accent-text)!important}
+.btn:not(.ghost):not(.btn-ghost):not(.btn-danger),.btn-primary,.small-btn.primary,.filter-btn.active,.chip.active,.tab-btn.active,.toggle-btn.active,.part-tab.active,button.active,.tab.active,.btn-ghost.active{background:var(--sa-accent-bg)!important;border-color:#a9cfe3!important;color:var(--sa-accent-text)!important}
 .btn:not(.ghost):not(.btn-ghost):not(.btn-danger):hover,.btn-primary:hover,.small-btn.primary:hover,.filter-btn.active:hover,.chip.active:hover,.tab-btn.active:hover,.toggle-btn.active:hover,.part-tab.active:hover,button.active:hover{background:var(--sa-accent-bg-hover)!important}
-.dday-badge:not(.soon):not(.past),.progress>div{background:var(--sa-accent-bg)!important;border-color:#b9d2c7!important;color:var(--sa-accent-text)!important}
+.dday-badge:not(.soon):not(.past),.progress>div{background:var(--sa-accent-bg)!important;border-color:#a9cfe3!important;color:var(--sa-accent-text)!important}
 :focus-visible{outline:3px solid rgba(95,143,125,.38)!important;outline-offset:2px}
+</style>
+<style>
+/* 버튼 연한 하늘색 (2026-12-14) */
+button.active,.btn:not(.ghost):not(.btn-ghost),.small-btn.primary,.filter-btn.active,.chip.active,.tab-btn.active,.btn-primary{background:#dbeef7!important;border-color:#a9cfe3!important;color:#2c4f63!important}
+button.active:hover,.btn:not(.ghost):not(.btn-ghost):hover,.btn-primary:hover{background:#cde6f3!important}
 </style>
 </body>
 </html>
